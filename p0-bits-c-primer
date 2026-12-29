@@ -1,0 +1,43 @@
+# P0 — Bits & C Primer
+
+## Goal
+Understand how C variables map onto real memory — not just syntax, but
+actual byte layout: how many bytes each type claims, and what address
+each variable lives at.
+
+## What I did
+Declared three variables of different types in a small C program, then
+used `sizeof` and `&` to print each one's actual size and address.
+
+## Results (actual output)
+
+| Variable | Size (bytes) | Address |
+|---|---|---|
+| var 1 | 1 | 0x7fff1cf2651f |
+| var 2 | 4 | 0x7fff1cf26520 |
+| var 3 | 4 | 0x7fff1cf26524 |
+
+(Sizes consistent with a 1-byte `char`, then two 4-byte types — likely
+`int` and/or `float`.)
+
+## What I noticed
+- **Address gaps matched the sizes exactly** — var 1 to var 2 is 1 byte
+  apart, var 2 to var 3 is 4 bytes apart. No padding gaps showed up here,
+  meaning these addresses happened to land on 4-byte boundaries already —
+  not guaranteed in general, just how the stack laid them out this time.
+- **Caught a labeling bug**: all three print statements said "char size"
+  regardless of the variable's actual type — a copy-paste leftover in the
+  printf format strings, not a measurement error. The sizes/addresses
+  themselves are correct; only the printed label text was wrong.
+
+## How to run it
+```bash
+gcc yourfile.c -o p0
+./p0
+```
+
+## What this proves
+That I can inspect, not just assume, how C lays out variables in memory —
+including catching when my own code's *output formatting* doesn't match
+reality, which matters more for real debugging than getting it right the
+first time.
